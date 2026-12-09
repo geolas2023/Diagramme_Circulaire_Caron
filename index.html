@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosace des diaclases</title>
+<meta name="claude:search" content="Générateur de rosace (diagramme circulaire, rose diagram) pour des orientations de diaclases ou de fractures. On colle des azimuts ou des directions, on choisit la largeur des classes et le mode (unidirectionnel, symétrique ou demi-rosace), et la rosace se dessine avec ses cercles de fréquence, le nombre de mesures et un tableau des classes. Outil du GeoLAS (UQAM), aux couleurs sarcelle et orange du laboratoire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de labo clair, pédagogique, aux couleurs du GeoLAS
+   IDEA: la bannière du labo (sarcelle, courbes de niveau) au-dessus d'une page de carnet
+   PICTURE: la rosace elle-même, grande, à droite des données
+   COLOUR and TYPE: sarcelle #004558, orange #f23500, papier blanc; Inter
+   LAYOUT: bandeau du labo, données + réglages à gauche, figure à droite, tableau dessous */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#15171c,#e8eaf0);--mute:light-dark(#5d6270,#9aa1b2);--line:light-dark(#d9dce3,#2c3242);--blue:light-dark(#004558,#7cc3d2);--teal:#004558;--orange:#f23500;--soft:light-dark(#f3f5fb,#171c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+p{margin:0 0 12px;max-width:68ch}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--teal);color:#fff;position:relative;overflow:hidden}
+.top .in{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 26px;position:relative}
+.top svg.cl{position:absolute;right:-60px;top:-40px;width:520px;height:auto;opacity:.5;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand img{height:30px;width:auto;display:block}
+.brand span{color:#ffb59c;font-size:13px;letter-spacing:.02em}
+.top h1{color:#fff;font-weight:800;letter-spacing:-.02em}
+.top .who{color:#d5e2e4;font-size:15px;margin:0}
+.top .who b{color:#fff}
+@media(max-width:600px){.top svg.cl{display:none}}
+</style>
+<header class="top"><div class="in">
+  <svg class="cl" viewBox="0 0 520 300" aria-hidden="true" fill="none" stroke-width="1.2">
+    <ellipse cx="300" cy="150" rx="60" ry="40" stroke="#f23500" stroke-opacity=".5"/>
+    <ellipse cx="300" cy="150" rx="110" ry="75" stroke="#b3c5c7" stroke-opacity=".35"/>
+    <ellipse cx="300" cy="150" rx="165" ry="112" stroke="#b3c5c7" stroke-opacity=".25"/>
+    <ellipse cx="300" cy="150" rx="225" ry="150" stroke="#f23500" stroke-opacity=".2"/>
+  </svg>
+  <div class="brand"><a href="https://geolas2023.github.io/GEOLAS-Web-Page/"><img src="logo-geolas.svg" alt="GeoLAS"></a><span>Laboratoire de géomatique et d’analyse spatiale · UQAM</span></div>
+  <h1>Rosace des diaclases</h1>
+  <p class="who"><b>Olivier J. Caron</b> · Département de géographie, UQAM</p>
+</div></header>
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:20px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.fig-wrap{order:-1}}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+textarea{width:100%;min-height:190px;font:16px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);resize:vertical}
+select,input[type=text]{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{min-height:44px;padding:0 16px;font:600 15px Inter,sans-serif;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.fig-wrap{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.fig-wrap svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+#msg{min-height:22px;font-size:14px;color:var(--mute);margin-top:8px}
+.warn{color:#b3261e}
+</style>
+<section class="band">
+  <p>Collez vos mesures, une par ligne ou séparées par des espaces ou des virgules. La rosace se met à jour à chaque modification.</p>
+  <div class="grid">
+    <div>
+      <label for="data">Mesures (azimuts en degrés)</label>
+      <textarea id="data" spellcheck="false"></textarea>
+      <p class="mute" style="margin-top:6px">Formats acceptés : <code>295</code>, <code>295/70</code> (seul le premier nombre est lu), <code>N65W</code>, <code>S20E</code>. Les données déjà inscrites sont un exemple fictif de 20 mesures.</p>
+      <div class="row">
+        <div>
+          <label for="mode">Type de rosace</label>
+          <select id="mode">
+            <option value="uni">Unidirectionnelle (0–360°)</option>
+            <option value="sym">Symétrique (θ et θ+180°)</option>
+            <option value="half">Demi-rosace (moitié nord)</option>
+          </select>
+        </div>
+        <div>
+          <label for="bin">Largeur des classes</label>
+          <select id="bin">
+            <option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option>
+          </select>
+        </div>
+        <div>
+          <label for="scale">Rayon des pétales</label>
+          <select id="scale">
+            <option value="n">Nombre de mesures</option>
+            <option value="pct">Pourcentage</option>
+          </select>
+        </div>
+        <div>
+          <label for="title">Titre (facultatif)</label>
+          <input type="text" id="title" placeholder="ex. Affleurement 3">
+        </div>
+      </div>
+      <div class="btns">
+        <button id="png">Télécharger PNG</button>
+        <button class="ghost" id="dsvg">Télécharger SVG</button>
+        <button class="ghost" id="clear">Effacer les mesures</button>
+      </div>
+      <div id="msg" role="status"></div>
+    </div>
+    <div class="fig-wrap"><svg id="rose" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rosace des orientations"></svg></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+tr.max td{color:var(--blue);font-weight:700}
+.tbl{max-height:420px;overflow:auto}
+ol{padding-left:20px;margin:0}li{margin-bottom:8px;max-width:64ch}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="two">
+    <div>
+      <h2>Tableau des classes</h2>
+      <div class="tbl scroll"><table><thead><tr><th>Classe</th><th>Nombre</th><th>%</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+    <div>
+      <h2>Repères pour les étudiants</h2>
+      <ol>
+        <li><b>Unidirectionnelle</b> : pour des directions de pendage (ou tout azimut orienté). C’est le style de la figure d’origine.</li>
+        <li><b>Symétrique</b> : pour des directions (strike) de diaclases. N030 et N210 désignent le même plan : chaque mesure est tracée des deux côtés.</li>
+        <li><b>Demi-rosace</b> : même information que la symétrique, ramenée entre 270° et 90° en passant par le nord.</li>
+        <li>Choisissez la largeur des classes selon le nombre de mesures : 10° à partir d’environ 30 mesures, 15–20° en dessous.</li>
+        <li>Les cercles concentriques indiquent l’échelle : leur valeur est inscrite le long de l’axe est.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer style="border-top:1px solid var(--line)"><div class="band" style="padding-block:18px;font-size:14px;color:var(--mute)">
+  Outil pédagogique · <a href="https://geolas2023.github.io/GEOLAS-Web-Page/" style="color:var(--blue)">GeoLAS</a>, Département de géographie, UQAM · Olivier J. Caron · Aucune donnée n’est envoyée : tout est calculé dans votre navigateur.
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SAMPLE="280\n285\n290\n292\n295\n300\n300\n305\n310\n315\n270\n275\n265\n320\n330\n290\n295\n300\n250\n310";
+const ta=$('data'),svg=$('rose'),tb=$('tb'),msg=$('msg');
+try{ta.value=localStorage.getItem('rosace-data')??SAMPLE}catch(e){ta.value=SAMPLE}
+
+function parseOne(t){
+  t=t.trim().toUpperCase();
+  if(!t)return null;
+  let m=t.match(/^([NS])\s*(\d+(?:\.\d+)?)\s*([EOW])$/);
+  if(m){const a=+m[2];if(a>90)return NaN;const ns=m[1],ew=m[3]==='E'?'E':'W';
+    return ns==='N'?(ew==='E'?a:360-a):(ew==='E'?180-a:180+a)}
+  m=t.match(/^N?(\d+(?:\.\d+)?)/);
+  return m?+m[1]:NaN;
+}
+function parse(){
+  const parts=ta.value.split(/[\s,;]+/);
+  const ok=[],bad=[];
+  for(const p of parts){if(!p.trim())continue;const v=parseOne(p);
+    if(v===null)continue; if(isNaN(v)||v<0||v>360)bad.push(p.trim()); else ok.push(v%360)}
+  return {ok,bad};
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pt=(az,r)=>{const a=az*Math.PI/180;return [210+r*Math.sin(a),215-r*Math.cos(a)]};
+const f=n=>n.toFixed(2);
+
+function draw(){
+  try{localStorage.setItem('rosace-data',ta.value)}catch(e){}
+  const {ok,bad}=parse(),mode=$('mode').value,w=+$('bin').value,pct=$('scale').value==='pct';
+  const nb=360/w,counts=new Array(nb).fill(0);
+  for(const v of ok){
+    if(mode==='uni')counts[Math.floor(v/w)%nb]++;
+    else if(mode==='sym'){counts[Math.floor(v/w)%nb]++;counts[Math.floor(((v+180)%360)/w)%nb]++}
+    else{let h=v%180;if(h>90)h+=180;counts[Math.floor(h/w)%nb]++}
+  }
+  const N=ok.length,val=c=>pct?(N?100*c/N:0):c;
+  const mx=Math.max(1,...counts.map(val));
+  const step=pct?[1,2,5,10,20,25,50].find(s=>mx/s<=5)||50:Math.max(1,Math.ceil(mx/4));
+  const rings=Math.max(1,Math.ceil(mx/step)),R=165,k=R/(rings*step);
+  const title=$('title').value.trim();
+  let s=`<rect width="420" height="420" fill="#fff"/>`;
+  if(title)s+=`<text x="12" y="24" font-size="15" font-weight="600" fill="#15171c" font-family="Inter,Arial,sans-serif">${esc(title)}</text>`;
+  s+=`<text x="408" y="24" text-anchor="end" font-size="16" font-weight="700" fill="#15171c" font-family="Arial,sans-serif">N: ${N}</text>`;
+  for(let i=1;i<=rings;i++)s+=`<circle cx="210" cy="215" r="${f(i*step*k)}" fill="none" stroke="#15171c" stroke-width="${i===rings?1.4:0.9}"/>`;
+  s+=`<line x1="210" y1="${215-R}" x2="210" y2="${215+R}" stroke="#15171c" stroke-width="0.8"/><line x1="${210-R}" y1="215" x2="${210+R}" y2="215" stroke="#15171c" stroke-width="0.8"/>`;
+  counts.forEach((c,i)=>{const r=val(c)*k;if(!r)return;const a=i*w,b=a+w,[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);
+    s+=`<path d="M210 215L${f(x1)} ${f(y1)}A${f(r)} ${f(r)} 0 0 1 ${f(x2)} ${f(y2)}Z" fill="#004558" fill-opacity="0.88" stroke="#004558" stroke-width="0.8"/>`});
+  const T=(x,y,t,a='middle',sz=14)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" fill="#15171c" font-family="Arial,sans-serif">${t}</text>`;
+  s+=T(210,215-R-22,'N',undefined,15)+T(210,215-R-7,'0',undefined,13)+T(210+R+8,219,'90','start')+T(210,215+R+18,'180')+T(210-R-8,219,'270','end');
+  for(let i=1;i<=rings;i++)s+=T(f(210+i*step*k-2),209,(i*step)+(pct?'%':''),'end',10);
+  svg.innerHTML=s;
+
+  const mxc=Math.max(...counts);
+  tb.innerHTML=counts.map((c,i)=>{const a=i*w;return `<tr class="${c&&c===mxc?'max':''}"><td>${String(a).padStart(3,'0')}–${String(a+w).padStart(3,'0')}°</td><td>${c}</td><td>${N?(100*c/N).toFixed(1):'0.0'}</td></tr>`}).join('');
+  msg.className=bad.length?'warn':'';
+  msg.textContent=bad.length?`Valeurs ignorées : ${bad.slice(0,6).join(', ')}${bad.length>6?'…':''}`:(N?`${N} mesures tracées.`:'Aucune mesure.');
+}
+['input','change'].forEach(e=>{for(const id of ['data','mode','bin','scale','title'])$(id).addEventListener(e,draw)});
+$('clear').addEventListener('click',()=>{ta.value='';draw();ta.focus()});
+function svgText(){return '<?xml version="1.0" encoding="UTF-8"?>\n'+svg.outerHTML.replace('<svg ','<svg width="840" height="840" ')}
+function fname(ext){const t=$('title').value.trim().replace(/[^\p{L}\d _-]/gu,'').replace(/\s+/g,'_');return (t||'rosace')+'.'+ext}
+function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$('dsvg').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([svgText()],{type:'image/svg+xml'}));dl(u,fname('svg'));setTimeout(()=>URL.revokeObjectURL(u),2000)});
+$('png').addEventListener('click',()=>{
+  const img=new Image(),u=URL.createObjectURL(new Blob([svgText()],{type:'image/svg+xml'}));
+  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1260,1260);x.drawImage(img,0,0,1260,1260);URL.revokeObjectURL(u);
+    c.toBlob(b=>{const v=URL.createObjectURL(b);dl(v,fname('png'));setTimeout(()=>URL.revokeObjectURL(v),2000)},'image/png')};
+  img.onerror=()=>{msg.className='warn';msg.textContent='Export PNG impossible dans ce navigateur : utilisez le SVG ou une capture d’écran.'};
+  img.src=u;
+});
+draw();
+}
+</script>
+</body>
+</html>
